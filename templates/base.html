@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Road Hazard Risk Assessment System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background-color: #070d1d;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .header-banner {
+        background: linear-gradient(
+          90deg,
+          #0b1930 0%,
+          #112a52 50%,
+          #172554 100%
+        );
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col text-slate-100">
+    <!-- Top Header Banner -->
+    <header
+      class="header-banner text-white px-6 py-3 flex items-center justify-between shadow-xl border-b border-blue-900/50 relative"
+    >
+      <div class="flex items-center gap-4 z-10">
+        <div
+          class="w-12 h-12 rounded-xl bg-blue-600/30 border border-blue-400/40 flex items-center justify-center shadow"
+        >
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="text-blue-400"
+          >
+            <path d="M4 19L12 5l8 14H4z" />
+          </svg>
+        </div>
+        <div>
+          <h1
+            class="text-lg font-extrabold tracking-tight text-white flex items-center gap-2"
+          >
+            Road Hazard
+            <span class="text-amber-400">Risk Assessment</span> System
+          </h1>
+          <p class="text-[11px] text-slate-300 font-medium">
+            Identify &nbsp;·&nbsp; Assess &nbsp;·&nbsp; Prioritize &nbsp;·&nbsp;
+            Mitigate
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 z-20">
+        <nav
+          class="hidden lg:flex items-center gap-1.5 text-xs font-semibold mr-4"
+        >
+          <a
+            href="/commuter"
+            class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition"
+            >🛡️ Commuter Mode</a
+          >
+          <a
+            href="/"
+            class="px-3 py-1.5 rounded-lg hover:bg-white/10 text-slate-300 transition"
+            >Dashboard</a
+          >
+          <a
+            href="/add"
+            class="px-3 py-1.5 rounded-lg hover:bg-white/10 text-slate-300 transition"
+            >Add Hazard</a
+          >
+          <a
+            href="/records"
+            class="px-3 py-1.5 rounded-lg hover:bg-white/10 text-slate-300 transition"
+            >Records</a
+          >
+          <a
+            href="/risk-analysis"
+            class="px-3 py-1.5 rounded-lg hover:bg-white/10 text-slate-300 transition"
+            >Risk Analysis</a
+          >
+          <a
+            href="/recommendations"
+            class="px-3 py-1.5 rounded-lg hover:bg-white/10 text-slate-300 transition"
+            >Recommendations</a
+          >
+          <a
+            href="/map-view"
+            class="px-3 py-1.5 rounded-lg hover:bg-white/10 text-slate-300 transition"
+            >Map View</a
+          >
+          <a
+            href="/about"
+            class="px-3 py-1.5 rounded-lg hover:bg-white/10 text-slate-300 transition"
+            >About</a
+          >
+        </nav>
+
+        <!-- Native Tailwind Dropdown Container -->
+        <div class="relative">
+          <button
+            id="userMenuButton"
+            type="button"
+            class="flex items-center gap-2.5 bg-slate-900/95 px-3.5 py-1.5 rounded-full border border-slate-700 shadow-lg hover:border-slate-500 transition focus:outline-none"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-black text-xs shadow pointer-events-none"
+            >
+              RK
+            </div>
+            <div class="leading-tight text-left pr-1 pointer-events-none">
+              <p class="text-xs font-bold text-white">Rahul Kumar</p>
+              <p class="text-[10px] text-slate-400">Admin ▾</p>
+            </div>
+          </button>
+
+          <!-- Dropdown Card -->
+          <div
+            id="userDropdown"
+            class="hidden absolute right-0 mt-3 w-72 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-4 z-50 text-xs space-y-3"
+          >
+            <div
+              class="flex items-center gap-3.5 pb-3.5 border-b border-slate-800"
+            >
+              <div class="relative">
+                <div
+                  class="w-12 h-12 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-black text-base shadow"
+                >
+                  RK
+                </div>
+                <span
+                  class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-slate-900 rounded-full"
+                ></span>
+              </div>
+              <div>
+                <p class="font-bold text-white text-sm">Rahul Kumar</p>
+                <p class="text-slate-400 text-[11px]">@rahul.kumar</p>
+                <span
+                  class="inline-block mt-1 px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[9px] font-extrabold tracking-wider"
+                >
+                  SUPER ADMIN
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-1 py-1">
+              <a
+                href="/commuter"
+                class="flex items-center gap-3 px-3 py-2 text-emerald-300 hover:bg-slate-800/80 hover:text-emerald-200 rounded-xl transition font-medium"
+              >
+                <span>🛡️</span>
+                Commuter Safety Portal
+              </a>
+              <a
+                href="/records"
+                class="flex items-center gap-3 px-3 py-2 text-slate-300 hover:bg-slate-800/80 hover:text-white rounded-xl transition font-medium"
+              >
+                <svg
+                  class="w-4 h-4 text-sky-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                My Profile
+              </a>
+              <a
+                href="/about"
+                class="flex items-center gap-3 px-3 py-2 text-slate-300 hover:bg-slate-800/80 hover:text-white rounded-xl transition font-medium"
+              >
+                <svg
+                  class="w-4 h-4 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                  />
+                </svg>
+                System Settings
+              </a>
+            </div>
+
+            <div class="border-t border-slate-800 pt-1.5">
+              <a
+                href="#"
+                class="flex items-center gap-3 px-3 py-2 text-red-400 hover:bg-red-500/10 rounded-xl transition font-semibold"
+              >
+                <svg
+                  class="w-4 h-4 text-red-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                Logout
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="p-6 flex-1 max-w-7xl mx-auto w-full">
+      {% block content %}{% endblock %}
+    </main>
+
+    <script>
+      const userBtn = document.getElementById("userMenuButton");
+      const userDropdown = document.getElementById("userDropdown");
+
+      userBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        userDropdown.classList.toggle("hidden");
+      });
+
+      window.addEventListener("click", (e) => {
+        if (!userDropdown.contains(e.target) && !userBtn.contains(e.target)) {
+          userDropdown.classList.add("hidden");
+        }
+      });
+    </script>
+  </body>
+</html>

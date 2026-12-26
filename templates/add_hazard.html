@@ -1,0 +1,314 @@
+{% extends "base.html" %} {% block content %}
+<div class="max-w-4xl mx-auto space-y-6 pb-12">
+  <div class="border-b border-slate-800 pb-4">
+    <h2 class="text-xl font-bold text-white">Report a Road Hazard</h2>
+    <p class="text-slate-400 text-xs mt-1">
+      Search a place, use your live GPS, or click directly on the map to pin the
+      exact hazard location.
+    </p>
+  </div>
+
+  <form
+    method="POST"
+    class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6"
+  >
+    <!-- Map Picker Section -->
+    <div class="space-y-3">
+      <label
+        class="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+        >Pin Location on Map (Search, Use GPS, or click anywhere)</label
+      >
+      <div class="flex flex-wrap gap-2">
+        <input
+          type="text"
+          id="mapSearchInput"
+          placeholder="Enter location or landmark (e.g. Silk Board Junction, Bengaluru)"
+          class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition min-w-[240px]"
+        />
+        <button
+          type="button"
+          id="gpsBtn"
+          class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow flex items-center gap-1.5 cursor-pointer"
+        >
+          📍 Use GPS
+        </button>
+        <button
+          type="button"
+          id="searchBtn"
+          class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow cursor-pointer"
+        >
+          Find on Map
+        </button>
+      </div>
+      <div
+        id="addMap"
+        class="h-80 w-full rounded-xl border border-slate-700 z-0"
+      ></div>
+      <div class="flex gap-4 text-xs text-slate-400">
+        <div>
+          Latitude:
+          <input
+            type="text"
+            id="latField"
+            name="latitude"
+            readonly
+            class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-300 font-mono w-28"
+          />
+        </div>
+        <div>
+          Longitude:
+          <input
+            type="text"
+            id="lngField"
+            name="longitude"
+            readonly
+            class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-300 font-mono w-28"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Inputs -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="space-y-2">
+        <label
+          class="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+          >Location / Road Name</label
+        >
+        <input
+          type="text"
+          id="locationInput"
+          name="location"
+          required
+          placeholder="e.g. Outer Ring Road, Bellandur"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+        />
+      </div>
+
+      <div class="space-y-2">
+        <label
+          class="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+          >Hazard Type</label
+        >
+        <select
+          name="hazard_type"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition"
+        >
+          <option value="Pothole">Deep Pothole / Crater</option>
+          <option value="Waterlogging">Waterlogging / Flooding</option>
+          <option value="Landslide">Landslide / Debris</option>
+          <option value="Broken Signal">Broken Traffic Signal</option>
+          <option value="Oil Spill">Oil Spill / Skidding Hazard</option>
+          <option value="Road Construction">Unmarked Road Construction</option>
+          <option value="Sharp Curve">Unmarked Sharp Curve</option>
+          <option value="Poor Visibility">Poor Visibility / Overgrowth</option>
+          <option value="Missing Sign">Missing Regulatory Sign</option>
+          <option value="Damaged Road">Damaged Road Surface</option>
+        </select>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          class="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+          >Physical Severity (1–5)</label
+        >
+        <select
+          name="severity"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition"
+        >
+          <option value="1">1 - Minor (Cosmetic surface wear)</option>
+          <option value="2">2 - Low (Noticeable bump/obstacle)</option>
+          <option value="3" selected>
+            3 - Moderate (Requires slowing down)
+          </option>
+          <option value="4">4 - Severe (Risk of vehicle damage/injury)</option>
+          <option value="5">
+            5 - Critical (Immediate hazard/accident risk)
+          </option>
+        </select>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          class="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+          >Traffic Density</label
+        >
+        <select
+          name="traffic"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition"
+        >
+          <option value="Low">Low (Light local traffic)</option>
+          <option value="Medium" selected>Medium (Moderate flow)</option>
+          <option value="High">High (Heavy commuter volume)</option>
+        </select>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          class="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+          >Weather Condition</label
+        >
+        <select
+          name="weather"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition"
+        >
+          <option value="Clear" selected>Clear / Dry</option>
+          <option value="Rain">Rain / Wet Surface</option>
+          <option value="Fog">Fog / Low Visibility</option>
+        </select>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          class="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+          >Additional Notes (Optional)</label
+        >
+        <input
+          type="text"
+          name="notes"
+          placeholder="e.g. Near pedestrian crossing"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition"
+        />
+      </div>
+    </div>
+
+    <div class="flex justify-end pt-4 border-t border-slate-800">
+      <button
+        type="submit"
+        class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-xl transition shadow-lg cursor-pointer"
+      >
+        Submit & Calculate Risk
+      </button>
+    </div>
+  </form>
+</div>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet.css') }}" />
+<style>
+  .custom-hazard-icon {
+    background: transparent;
+    border: none;
+  }
+</style>
+<script src="{{ url_for('static', filename='leaflet.js') }}"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const defaultLat = 12.9716;
+    const defaultLng = 77.5946;
+
+    const map = L.map("addMap").setView([defaultLat, defaultLng], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    const hazardSvg =
+      '<svg width="36" height="36" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><path d="M18 3 L33 30 Q34.5 32.5 31.5 32.5 L4.5 32.5 Q1.5 32.5 3 30 Z" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/><rect x="16.5" y="12" width="3" height="10" rx="1.5" fill="#ffffff"/><circle cx="18" cy="26.5" r="1.8" fill="#ffffff"/></svg>';
+    const hazardIcon = L.divIcon({
+      html: hazardSvg,
+      className: "custom-hazard-icon",
+      iconSize: [36, 36],
+      iconAnchor: [18, 32],
+    });
+
+    let currentMarker = null;
+
+    function setPin(lat, lng, customName = "") {
+      if (currentMarker) {
+        map.removeLayer(currentMarker);
+      }
+      currentMarker = L.marker([lat, lng], {
+        icon: hazardIcon,
+        draggable: true,
+      }).addTo(map);
+
+      document.getElementById("latField").value = lat.toFixed(6);
+      document.getElementById("lngField").value = lng.toFixed(6);
+
+      if (customName) {
+        document.getElementById("locationInput").value = customName;
+        document.getElementById("mapSearchInput").value = customName;
+      } else {
+        fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
+        )
+          .then((res) => res.json())
+          .then((data) => {
+            if (data && data.display_name) {
+              const addr = data.address || {};
+              const road =
+                addr.road ||
+                addr.suburb ||
+                addr.neighbourhood ||
+                addr.city_district ||
+                data.display_name.split(",")[0];
+              const city = addr.city || addr.town || addr.state_district || "";
+              const formattedName = city ? `${road}, ${city}` : road;
+              document.getElementById("locationInput").value = formattedName;
+              document.getElementById("mapSearchInput").value =
+                data.display_name;
+            }
+          })
+          .catch((err) => console.error(err));
+      }
+
+      currentMarker.on("dragend", function (e) {
+        const pos = e.target.getLatLng();
+        setPin(pos.lat, pos.lng);
+      });
+    }
+
+    setPin(defaultLat, defaultLng, "Bengaluru");
+
+    map.on("click", function (e) {
+      setPin(e.latlng.lat, e.latlng.lng);
+    });
+
+    // 📍 Live GPS Button Action
+    document.getElementById("gpsBtn").addEventListener("click", function () {
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          map.setView([lat, lng], 16);
+          setPin(lat, lng);
+        },
+        () => {
+          alert(
+            "Unable to retrieve your location. Please check browser permissions.",
+          );
+        },
+      );
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", function () {
+      const query = document.getElementById("mapSearchInput").value.trim();
+      if (!query) return;
+
+      fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`,
+      )
+        .then((response) => response.json())
+        .then((data) => {
+          if (data && data.length > 0) {
+            const lat = parseFloat(data[0].lat);
+            const lon = parseFloat(data[0].lon);
+            map.setView([lat, lon], 15);
+            setPin(lat, lon, data[0].display_name.split(",")[0]);
+          } else {
+            alert(
+              "Location not found. Try another search term or click directly on the map.",
+            );
+          }
+        })
+        .catch((err) => {
+          console.error(err);
+          alert("Error searching location.");
+        });
+    });
+  });
+</script>
+{% endblock %}

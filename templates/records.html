@@ -1,0 +1,180 @@
+{% extends "base.html" %} {% block content %}
+<div class="max-w-6xl mx-auto">
+  <div
+    class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6"
+  >
+    <div>
+      <h2 class="text-2xl font-bold text-white">Hazard Assessment Records</h2>
+      <p class="text-slate-400 text-sm">
+        Search, filter, and manage resolution status of reported road hazards
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a
+        href="/records"
+        class="px-3 py-1.5 rounded-lg text-sm {{ 'bg-amber-500 text-slate-950 font-semibold' if not current_filter else 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}"
+        >All</a
+      >
+      <a
+        href="/records?level=High"
+        class="px-3 py-1.5 rounded-lg text-sm {{ 'bg-red-500 text-white font-semibold' if current_filter == 'High' else 'bg-slate-800 text-red-400 hover:bg-slate-700' }}"
+        >High Risk</a
+      >
+      <a
+        href="/records?level=Medium"
+        class="px-3 py-1.5 rounded-lg text-sm {{ 'bg-amber-500 text-slate-950 font-semibold' if current_filter == 'Medium' else 'bg-slate-800 text-amber-400 hover:bg-slate-700' }}"
+        >Moderate</a
+      >
+      <a
+        href="/records?level=Low"
+        class="px-3 py-1.5 rounded-lg text-sm {{ 'bg-emerald-500 text-slate-950 font-semibold' if current_filter == 'Low' else 'bg-slate-800 text-emerald-400 hover:bg-slate-700' }}"
+        >Low Risk</a
+      >
+      <a
+        href="/export-pdf"
+        class="ml-2 px-3.5 py-1.5 rounded-lg text-sm bg-sky-500 hover:bg-sky-600 text-slate-950 font-semibold transition"
+      >
+        ↓ Export PDF
+      </a>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <form action="/records" method="GET" class="mb-6 flex gap-2">
+    {% if current_filter %}
+    <input type="hidden" name="level" value="{{ current_filter }}" />
+    {% endif %}
+    <input
+      type="text"
+      name="q"
+      value="{{ search_query }}"
+      placeholder="Search by road name, junction, or hazard type..."
+      class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+    />
+    <button
+      type="submit"
+      class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
+    >
+      Search
+    </button>
+    {% if search_query %}
+    <a
+      href="/records"
+      class="bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-300 text-sm px-3 py-2 rounded-lg transition"
+    >
+      Clear
+    </a>
+    {% endif %}
+  </form>
+
+  {% if hazards %}
+  <div class="space-y-4">
+    {% for h in hazards %}
+    <div
+      class="bg-slate-800 border {{ 'border-emerald-500/40 opacity-85' if h.status == 'Resolved' else 'border-slate-700' }} rounded-xl p-5 transition"
+    >
+      <div
+        class="flex flex-col md:flex-row md:items-center justify-between gap-4"
+      >
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-xs font-mono text-slate-400">#{{ h.id }}</span>
+            <h3 class="text-lg font-semibold text-white">{{ h.location }}</h3>
+            <span
+              class="text-xs px-2.5 py-0.5 rounded bg-slate-700 text-slate-200"
+              >{{ h.hazard_type }}</span
+            >
+            {% if h.status == 'Resolved' %}
+            <span
+              class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold"
+              >✓ Resolved</span
+            >
+            {% else %}
+            <span
+              class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-semibold"
+              >● Open</span
+            >
+            {% endif %}
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            Severity:
+            <strong class="text-slate-200">{{ h.severity }}/5</strong> ·
+            Traffic: <strong class="text-slate-200">{{ h.traffic }}</strong> ·
+            Weather: <strong class="text-slate-200">{{ h.weather }}</strong> ·
+            Reported: {{ h.created_at }}
+          </p>
+          {% if h.description %}
+          <p class="text-sm text-slate-300 mt-2">{{ h.description }}</p>
+          {% endif %}
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          {% if h.risk_level == 'High' %}
+          <span
+            class="px-3 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/30"
+          >
+            {{ h.risk_score }}/100 · High Risk
+          </span>
+          {% elif h.risk_level == 'Medium' %}
+          <span
+            class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30"
+          >
+            {{ h.risk_score }}/100 · Moderate
+          </span>
+          {% else %}
+          <span
+            class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+          >
+            {{ h.risk_score }}/100 · Low Risk
+          </span>
+          {% endif %}
+
+          <form action="/toggle-status/{{ h.id }}" method="POST">
+            <button
+              type="submit"
+              class="text-xs font-medium px-2.5 py-1.5 rounded {{ 'bg-slate-700 text-slate-200 hover:bg-slate-600' if h.status == 'Resolved' else 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30' }} transition"
+            >
+              {{ 'Reopen' if h.status == 'Resolved' else 'Mark Resolved' }}
+            </button>
+          </form>
+
+          <form
+            action="/delete/{{ h.id }}"
+            method="POST"
+            onsubmit="return confirm('Delete this hazard record?');"
+          >
+            <button
+              type="submit"
+              class="text-red-400 hover:text-red-300 text-xs font-medium px-2.5 py-1.5 rounded bg-slate-900/60 hover:bg-red-500/10 transition"
+            >
+              Delete
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Safety Recommendation Banner -->
+      <div
+        class="mt-4 pt-3 border-t border-slate-700/80 flex items-start gap-2.5 text-sm"
+      >
+        <span class="text-amber-400 font-semibold whitespace-nowrap"
+          >Safety Action:</span
+        >
+        <span class="text-slate-300">{{ h.recommendation }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-slate-800 border border-slate-700 rounded-xl p-12 text-center">
+    <p class="text-slate-400 mb-4">No matching hazard records found.</p>
+    <a
+      href="/add"
+      class="inline-block bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-5 py-2 rounded-lg transition"
+    >
+      + Report New Hazard
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

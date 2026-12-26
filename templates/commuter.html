@@ -1,0 +1,577 @@
+{% extends "base.html" %} {% block content %}
+<div class="space-y-6 max-w-7xl mx-auto w-full">
+  <!-- Header Banner -->
+  <div
+    class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl"
+  >
+    <div>
+      <span
+        class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+      >
+        Citizen Safety Shield & Emergency SOS
+      </span>
+      <h2 class="text-2xl font-extrabold text-white mt-2">
+        Commuter Live Proximity Alert & SOS Auto-Dispatch
+      </h2>
+      <p class="text-xs text-slate-300 mt-1">
+        Real-time 500m GPS proximity warnings: High-risk triggers urgent SOS
+        alarm; Moderate triggers gentle caution chime; Low displays silent
+        advisory.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <button
+        type="button"
+        onclick="checkLiveGPS()"
+        class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow transition flex items-center gap-2 cursor-pointer"
+      >
+        📍 Scan Live GPS (500m Radar)
+      </button>
+    </div>
+  </div>
+
+  <!-- Dynamic Proximity Alert Box (Adapts styling & sound based on Highest Risk Tier) -->
+  <div
+    id="alertBanner"
+    class="hidden rounded-2xl p-5 border-2 shadow-2xl space-y-3 transition-all"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span
+          id="alertIcon"
+          class="w-10 h-10 rounded-xl text-white flex items-center justify-center font-black text-lg shrink-0"
+          >!</span
+        >
+        <div>
+          <h3 id="alertTitle" class="text-base font-extrabold"></h3>
+          <p id="alertSummary" class="text-xs mt-0.5"></p>
+        </div>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <a
+          id="call112Btn"
+          href="tel:112"
+          class="hidden px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow items-center gap-1.5"
+        >
+          📞 Call 112
+        </a>
+        <button
+          type="button"
+          onclick="dismissAlertBanner()"
+          class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
+        >
+          Dismiss
+        </button>
+      </div>
+    </div>
+    <div id="alertList" class="grid md:grid-cols-2 gap-3 pt-1"></div>
+  </div>
+
+  <div
+    id="safeBanner"
+    class="hidden rounded-2xl p-4 border border-emerald-500/40 bg-emerald-950/40 text-emerald-300 text-xs font-semibold flex items-center justify-between"
+  >
+    <span
+      >✅ Route Clear: No open road hazards detected within 500 meters of your
+      current location.</span
+    >
+    <span
+      id="coordReadout"
+      class="font-mono text-[11px] text-emerald-400"
+    ></span>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="grid lg:grid-cols-12 gap-6">
+    <!-- Left: Citizen Quick Report Form -->
+    <div
+      class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4"
+    >
+      <div class="border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-extrabold text-white">
+          🚨 Report a Road Hazard (Citizen Quick-Log)
+        </h3>
+        <p class="text-[11px] text-slate-400">
+          Pin road defects instantly to protect fellow commuters.
+        </p>
+      </div>
+
+      <form action="/add" method="POST" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1"
+            >Road / Junction Name</label
+          >
+          <div class="flex gap-2">
+            <input
+              id="citLocation"
+              name="location"
+              required
+              placeholder="e.g., Silk Board Flyover Ramp"
+              class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-blue-500 focus:outline-none"
+            />
+            <button
+              type="button"
+              onclick="fillCurrentGPS()"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold border border-slate-700 cursor-pointer"
+            >
+              Use GPS
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1"
+              >Latitude</label
+            >
+            <input
+              id="citLat"
+              name="latitude"
+              value="12.917700"
+              required
+              readonly
+              class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-300"
+            />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1"
+              >Longitude</label
+            >
+            <input
+              id="citLng"
+              name="longitude"
+              value="77.623800"
+              required
+              readonly
+              class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-300"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1"
+              >Hazard Type</label
+            >
+            <select
+              name="hazard_type"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+            >
+              <option value="Pothole">Deep Pothole</option>
+              <option value="Waterlogging">Waterlogging / Flood</option>
+              <option value="Broken Signal">Broken Traffic Signal</option>
+              <option value="Landslide">Landslide / Road Debris</option>
+              <option value="Oil Spill">Oil Spill / Slippery Road</option>
+              <option value="Road Construction">Unmarked Construction</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1"
+              >Danger Level (1–5)</label
+            >
+            <select
+              name="severity"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+            >
+              <option value="5" selected>
+                5 - Life-Threatening (Triggers SOS)
+              </option>
+              <option value="4">4 - High Danger</option>
+              <option value="3">3 - Moderate</option>
+              <option value="2">2 - Minor</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1"
+              >Traffic Condition</label
+            >
+            <select
+              name="traffic"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+            >
+              <option value="High" selected>High / Heavy Traffic</option>
+              <option value="Medium">Medium Flow</option>
+              <option value="Low">Low Traffic</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1"
+              >Weather</label
+            >
+            <select
+              name="weather"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+            >
+              <option value="Rain" selected>Rain / Wet Road</option>
+              <option value="Clear">Clear / Dry</option>
+              <option value="Fog">Fog / Low Visibility</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-lg transition cursor-pointer"
+        >
+          Submit & Trigger Auto-Dispatch
+        </button>
+      </form>
+    </div>
+
+    <!-- Right: Active Hazard Feed with Click-to-Test Radar & Localized Weather Toggles -->
+    <div
+      class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4"
+    >
+      <div
+        class="flex items-center justify-between border-b border-slate-800 pb-3"
+      >
+        <div>
+          <h3 class="text-sm font-extrabold text-white">
+            🛡️ Active Commuter Hazard Warnings ({{ hazards|length }})
+          </h3>
+          <p class="text-[11px] text-slate-400">
+            Click <strong>📡 Test Radar Here</strong> on any card to simulate
+            approaching that specific hazard
+          </p>
+        </div>
+        <a
+          href="/map-view"
+          class="text-xs font-bold text-blue-400 hover:text-blue-300"
+          >Open Map View →</a
+        >
+      </div>
+
+      <div class="space-y-3 max-h-[480px] overflow-y-auto pr-1">
+        {% for h in hazards %}
+        <div
+          class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-white text-sm"
+                  >{{ h.location }}</span
+                >
+                <span
+                  class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300"
+                  >{{ h.hazard_type }}</span
+                >
+                <span
+                  class="px-2 py-0.5 rounded text-[10px] font-semibold {% if h.risk_level == 'High' %} bg-red-500/10 text-red-400 {% elif h.risk_level == 'Medium' %} bg-amber-500/10 text-amber-400 {% else %} bg-emerald-500/10 text-emerald-400 {% endif %}"
+                >
+                  {{ h.risk_level }} Risk
+                </span>
+              </div>
+              <p class="text-[11px] text-amber-300/90 mt-1">
+                ⚠️ {{ h.safety_action }}
+              </p>
+            </div>
+            <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
+              <span
+                class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold {% if h.risk_score >= 80 %} bg-red-600 text-white animate-pulse border border-red-400 {% elif h.risk_level == 'High' %} bg-red-500/20 text-red-400 border border-red-500/30 {% elif h.risk_level == 'Medium' %} bg-amber-500/20 text-amber-400 border border-amber-500/30 {% else %} bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 {% endif %}"
+              >
+                {{ h.risk_score }}/100 {% if h.risk_score >= 80 %}(SOS){% endif
+                %}
+              </span>
+              <button
+                type="button"
+                data-lat="{{ h.latitude }}"
+                data-lng="{{ h.longitude }}"
+                data-location="{{ h.location }}"
+                onclick="
+                  testSpecificHazard(
+                    this.dataset.lat,
+                    this.dataset.lng,
+                    this.dataset.location,
+                  )
+                "
+                class="px-2.5 py-1 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold transition cursor-pointer"
+              >
+                📡 Test Radar Here
+              </button>
+            </div>
+          </div>
+
+          <!-- Localized Weather Simulation Controls for this specific hazard -->
+          <div
+            class="flex items-center justify-between pt-2 border-t border-slate-900 text-[11px]"
+          >
+            <span class="text-slate-400"
+              >Localized Weather:
+              <strong class="text-white">{{ h.weather }}</strong></span
+            >
+            <div class="flex gap-1.5">
+              <a
+                href="/api/update-hazard-weather/{{ h.id }}/Clear"
+                class="px-2 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 font-bold transition"
+                >☀️ Clear</a
+              >
+              <a
+                href="/api/update-hazard-weather/{{ h.id }}/Rain"
+                class="px-2 py-1 rounded bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 border border-blue-500/30 font-bold transition"
+                >🌧️ Rain</a
+              >
+              <a
+                href="/api/update-hazard-weather/{{ h.id }}/Fog"
+                class="px-2 py-1 rounded bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 border border-amber-500/30 font-bold transition"
+                >🌫️ Fog</a
+              >
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function dismissAlertBanner() {
+    document.getElementById("alertBanner").classList.add("hidden");
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function testSpecificHazard(lat, lng, locationName) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    runProximityScan(
+      parseFloat(lat) + 0.001,
+      parseFloat(lng) + 0.001,
+      locationName,
+    );
+  }
+
+  function runProximityScan(lat, lng, simulatedLabel = "") {
+    fetch(`/api/proximity-check?lat=${lat}&lng=${lng}&radius=500`)
+      .then((res) => res.json())
+      .then((data) => {
+        const alertBanner = document.getElementById("alertBanner");
+        const safeBanner = document.getElementById("safeBanner");
+        const alertList = document.getElementById("alertList");
+        const alertTitle = document.getElementById("alertTitle");
+        const alertSummary = document.getElementById("alertSummary");
+        const alertIcon = document.getElementById("alertIcon");
+        const call112Btn = document.getElementById("call112Btn");
+
+        if (data.alerts && data.alerts.length > 0) {
+          safeBanner.classList.add("hidden");
+          alertBanner.classList.remove("hidden");
+
+          // Find the highest risk score among detected nearby hazards
+          const maxScore = Math.max(...data.alerts.map((a) => a.risk_score));
+          const isHighRisk = maxScore >= 70;
+          const isModerateRisk = maxScore >= 40 && maxScore < 70;
+          const criticalCount = data.alerts.filter(
+            (a) => a.risk_score >= 80,
+          ).length;
+          const simTag = simulatedLabel
+            ? ` [Simulated Near: ${simulatedLabel}]`
+            : "";
+          const primaryHazard = data.alerts[0];
+
+          // Reset banner styling classes
+          alertBanner.className =
+            "rounded-2xl p-5 border-2 shadow-2xl space-y-3 transition-all";
+          alertIcon.className =
+            "w-10 h-10 rounded-xl text-white flex items-center justify-center font-black text-lg shrink-0";
+
+          if (isHighRisk) {
+            // HIGH RISK: Red Theme + Loud Urgent Siren Beep + Emergency Voice Dispatch
+            alertBanner.classList.add("border-red-500", "bg-red-950/80");
+            alertIcon.classList.add("bg-red-500", "animate-pulse");
+            alertIcon.textContent = "!";
+            alertTitle.className = "text-base font-extrabold text-red-200";
+            alertTitle.textContent =
+              "CRITICAL HAZARD AHEAD — URGENT AUDIO & SOS ACTIVE";
+            alertSummary.className = "text-xs text-red-300 mt-0.5";
+            alertSummary.textContent = `${data.alerts.length} hazard(s) within 500m.${simTag} ${criticalCount > 0 ? "🚨 CRITICAL SOS: Auto-Dispatch sent to 108 Ambulance & Traffic Police!" : "🔊 High-Priority Alarm Triggered."}`;
+            call112Btn.classList.remove("hidden");
+            call112Btn.classList.add("flex");
+
+            playHighAlertSound();
+            speakWarning(
+              criticalCount > 0
+                ? `Critical emergency! ${primaryHazard.hazard_type} ahead at ${primaryHazard.location}. Ambulance and traffic police dispatched.`
+                : `High risk warning! ${primaryHazard.hazard_type} ahead at ${primaryHazard.location}. Reduce speed immediately.`,
+              1.05,
+            );
+          } else if (isModerateRisk) {
+            // MODERATE RISK: Amber Theme + Gentle Soft Chime + Calm Advisory Voice
+            alertBanner.classList.add("border-amber-500/70", "bg-amber-950/60");
+            alertIcon.classList.add("bg-amber-500");
+            alertIcon.textContent = "⚠️";
+            alertTitle.className = "text-base font-extrabold text-amber-200";
+            alertTitle.textContent =
+              "MODERATE ROAD CAUTION — AUDIO ADVISORY ACTIVE";
+            alertSummary.className = "text-xs text-amber-300 mt-0.5";
+            alertSummary.textContent = `${data.alerts.length} moderate hazard(s) within 500m.${simTag} (Gentle chime & voice caution — drive carefully.)`;
+            call112Btn.classList.add("hidden");
+            call112Btn.classList.remove("flex");
+
+            playModerateChime();
+            speakWarning(
+              `Caution. Moderate ${primaryHazard.hazard_type} ahead at ${primaryHazard.location}. Please drive carefully.`,
+              0.95,
+            );
+          } else {
+            // LOW / EASY RISK: Blue/Sky Theme + COMPLETELY SILENT (Message Only)
+            alertBanner.classList.add("border-sky-500/60", "bg-sky-950/60");
+            alertIcon.classList.add("bg-sky-500");
+            alertIcon.textContent = "ℹ️";
+            alertTitle.className = "text-base font-extrabold text-sky-200";
+            alertTitle.textContent = "MINOR ROAD NOTICE — SILENT ADVISORY";
+            alertSummary.className = "text-xs text-sky-300 mt-0.5";
+            alertSummary.textContent = `${data.alerts.length} minor hazard(s) within 500m.${simTag} (Silent Mode: Low severity notice only — no sound.)`;
+            call112Btn.classList.add("hidden");
+            call112Btn.classList.remove("flex");
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          }
+
+          alertList.innerHTML = data.alerts
+            .map((a) => {
+              const isCritical = a.risk_score >= 80;
+              const isCardHigh = a.risk_score >= 70;
+              const isCardMod = a.risk_score >= 40 && a.risk_score < 70;
+              const cardBorder = isCardHigh
+                ? "border-red-500/60 bg-red-950/30"
+                : isCardMod
+                  ? "border-amber-500/40 bg-slate-950"
+                  : "border-sky-500/40 bg-slate-950";
+              const distColor = isCardHigh
+                ? "text-red-400"
+                : isCardMod
+                  ? "text-amber-400"
+                  : "text-sky-400";
+
+              const waText = encodeURIComponent(
+                `🚨 ROAD HAZARD ALERT!\nLocation: ${a.location}\nType: ${a.hazard_type}\nRisk Score: ${a.risk_score}/100 [${a.risk_level} Risk]\nAction: ${a.safety_action}\nDistance: ${a.distance_m}m ahead.`,
+              );
+
+              let statusBadge = "";
+              if (isCritical) {
+                statusBadge =
+                  '<span class="px-2 py-1 rounded-lg bg-red-600/30 text-red-300 text-[10px] font-bold border border-red-500/40">🚑 108 & Traffic Police Notified</span>';
+              } else if (isCardMod) {
+                statusBadge =
+                  '<span class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-semibold border border-amber-500/30">🔔 Gentle Chime + Caution Voice</span>';
+              } else {
+                statusBadge =
+                  '<span class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[10px] font-semibold">🔇 Silent Message (Low Risk)</span>';
+              }
+
+              return `
+              <div class="border ${cardBorder} rounded-xl p-3 text-xs space-y-2">
+                <div class="flex justify-between font-bold text-white">
+                  <span>📍 ${a.location} (${a.hazard_type})</span>
+                  <span class="${distColor} font-mono">${a.distance_m}m ahead</span>
+                </div>
+                <p class="text-slate-300 text-[11px]">${a.safety_action}</p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] flex items-center gap-1">
+                    💬 Share on WhatsApp
+                  </a>
+                  ${statusBadge}
+                </div>
+              </div>
+            `;
+            })
+            .join("");
+        } else {
+          alertBanner.classList.add("hidden");
+          safeBanner.classList.remove("hidden");
+          document.getElementById("coordReadout").textContent =
+            `GPS: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        }
+      });
+  }
+
+  // Sharp, high-urgency alert tone for High Risk (score >= 70)
+  function playHighAlertSound() {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      osc.frequency.setValueAtTime(980, audioCtx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.32, audioCtx.currentTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.4);
+    } catch (e) {
+      console.log("Audio not allowed yet");
+    }
+  }
+
+  // Soft, gentle two-tone chime for Moderate Risk (score 40-69)
+  function playModerateChime() {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+      osc.frequency.setValueAtTime(620, audioCtx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    } catch (e) {
+      console.log("Audio not allowed yet");
+    }
+  }
+
+  function speakWarning(text, rate = 1.0) {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = rate;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+  }
+
+  function checkLiveGPS() {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => runProximityScan(pos.coords.latitude, pos.coords.longitude),
+      () =>
+        alert(
+          "Location permission denied. Click '📡 Test Radar Here' on any hazard card to test.",
+        ),
+    );
+  }
+
+  function fillCurrentGPS() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      document.getElementById("citLat").value = lat;
+      document.getElementById("citLng").value = lng;
+      fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
+      )
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.display_name) {
+            document.getElementById("citLocation").value = d.display_name
+              .split(",")
+              .slice(0, 2)
+              .join(",");
+          }
+        });
+    });
+  }
+</script>
+{% endblock %}

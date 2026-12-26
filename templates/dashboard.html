@@ -1,0 +1,277 @@
+{% extends "base.html" %} {% block content %}
+<div class="space-y-6">
+  <!-- Row 1: 4 Glowing KPI Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Total Hazards -->
+    <div
+      class="bg-slate-900/90 border border-blue-500/40 rounded-2xl p-5 flex items-center justify-between shadow-lg relative overflow-hidden"
+    >
+      <div
+        class="absolute -right-6 -bottom-6 w-24 h-24 bg-blue-500/10 rounded-full blur-xl pointer-events-none"
+      ></div>
+      <div class="flex items-center gap-4">
+        <div
+          class="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shadow"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-400">Total Hazards</p>
+          <h3 class="text-3xl font-black text-white mt-0.5">
+            {{ stats.total }}
+          </h3>
+        </div>
+      </div>
+      <div class="w-20 h-10">
+        <svg
+          viewBox="0 0 100 40"
+          class="w-full h-full stroke-blue-500 fill-none"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path d="M5 35 Q 25 10, 50 25 T 95 5" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- High Risk -->
+    <div
+      class="bg-slate-900/90 border border-red-500/40 rounded-2xl p-5 flex items-center justify-between shadow-lg relative overflow-hidden"
+    >
+      <div
+        class="absolute -right-6 -bottom-6 w-24 h-24 bg-red-500/10 rounded-full blur-xl pointer-events-none"
+      ></div>
+      <div class="flex items-center gap-4">
+        <div
+          class="w-12 h-12 rounded-xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400 shadow"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"
+            />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-red-400">High Risk</p>
+          <h3 class="text-3xl font-black text-white mt-0.5">
+            {{ stats.high }}
+          </h3>
+        </div>
+      </div>
+      <div class="w-20 h-10">
+        <svg
+          viewBox="0 0 100 40"
+          class="w-full h-full stroke-red-500 fill-none"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path d="M5 25 Q 30 35, 50 15 T 95 30" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Medium Risk -->
+    <div
+      class="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-5 flex items-center justify-between shadow-lg relative overflow-hidden"
+    >
+      <div
+        class="absolute -right-6 -bottom-6 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"
+      ></div>
+      <div class="flex items-center gap-4">
+        <div
+          class="w-12 h-12 rounded-xl bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-amber-400">Medium Risk</p>
+          <h3 class="text-3xl font-black text-white mt-0.5">
+            {{ stats.medium }}
+          </h3>
+        </div>
+      </div>
+      <div class="w-20 h-10">
+        <svg
+          viewBox="0 0 100 40"
+          class="w-full h-full stroke-amber-500 fill-none"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path d="M5 30 Q 35 15, 60 25 T 95 10" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Low Risk -->
+    <div
+      class="bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-5 flex items-center justify-between shadow-lg relative overflow-hidden"
+    >
+      <div
+        class="absolute -right-6 -bottom-6 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"
+      ></div>
+      <div class="flex items-center gap-4">
+        <div
+          class="w-12 h-12 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-emerald-400">Low Risk</p>
+          <h3 class="text-3xl font-black text-white mt-0.5">{{ stats.low }}</h3>
+        </div>
+      </div>
+      <div class="w-20 h-10">
+        <svg
+          viewBox="0 0 100 40"
+          class="w-full h-full stroke-emerald-500 fill-none"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path d="M5 20 Q 30 25, 55 12 T 95 22" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Recent Hazard Records Table -->
+  <div
+    class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl"
+  >
+    <div
+      class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4"
+    >
+      <div class="flex items-center gap-3">
+        <div
+          class="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400"
+        >
+          📋
+        </div>
+        <h3 class="text-base font-bold text-white tracking-wide">
+          Recent Hazard Records
+        </h3>
+      </div>
+      <a
+        href="/records"
+        class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-md flex items-center gap-1.5"
+      >
+        View All →
+      </a>
+    </div>
+
+    {% if recent_hazards %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr
+            class="text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800/80"
+          >
+            <th class="py-3 px-4 font-semibold">ID</th>
+            <th class="py-3 px-4 font-semibold">Location</th>
+            <th class="py-3 px-4 font-semibold">Hazard Type</th>
+            <th class="py-3 px-4 font-semibold text-center">Severity</th>
+            <th class="py-3 px-4 font-semibold text-center">Risk Score</th>
+            <th class="py-3 px-4 font-semibold text-center">Risk Level</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60 text-sm font-medium">
+          {% for h in recent_hazards %}
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-4 px-4">
+              <span
+                class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono text-xs border border-slate-700"
+              >
+                H{{ "%03d"|format(h.id) }}
+              </span>
+            </td>
+            <td class="py-4 px-4 text-white">
+              <div class="flex items-center gap-2">
+                <span class="text-amber-400">📍</span>
+                <span>{{ h.location }}</span>
+              </div>
+            </td>
+            <td class="py-4 px-4 text-slate-300">
+              <div class="flex items-center gap-2">
+                <span class="text-sky-400">
+                  {% if h.hazard_type == 'Pothole' %}⚠️{% elif h.hazard_type ==
+                  'Waterlogging' %}💧{% elif h.hazard_type == 'Broken Signal'
+                  %}🚥{% else %}🚧{% endif %}
+                </span>
+                <span>{{ h.hazard_type }}</span>
+              </div>
+            </td>
+            <td class="py-4 px-4 text-center text-slate-200 font-bold">
+              {{ h.severity }}
+            </td>
+            <td class="py-4 px-4 text-center text-white font-bold">
+              {{ h.risk_score }}
+            </td>
+            <td class="py-4 px-4 text-center">
+              {% if h.risk_level == 'High' %}
+              <span
+                class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-red-600/20 text-red-400 border border-red-500/30"
+              >
+                High
+              </span>
+              {% elif h.risk_level == 'Medium' %}
+              <span
+                class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-600/20 text-amber-400 border border-amber-500/30"
+              >
+                Medium
+              </span>
+              {% else %}
+              <span
+                class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600/20 text-emerald-400 border border-emerald-500/30"
+              >
+                Low
+              </span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-sm text-slate-400 text-center py-10">
+      No hazard records logged yet. Click
+      <a href="/add" class="text-blue-400 underline">Add Hazard</a> to get
+      started.
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

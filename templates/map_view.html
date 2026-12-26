@@ -1,0 +1,92 @@
+{% extends "base.html" %} {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet.css') }}" />
+<style>
+  .custom-hazard-icon {
+    background: transparent;
+    border: none;
+  }
+</style>
+<div class="max-w-6xl mx-auto space-y-4 pb-12">
+  <div class="border-b border-slate-800 pb-4 flex justify-between items-center">
+    <div>
+      <h2 class="text-xl font-bold text-white">
+        Full-Screen Geospatial Map View
+      </h2>
+      <p class="text-slate-400 text-xs mt-1">
+        Interactive OpenStreetMap display of all active road hazards
+      </p>
+    </div>
+    <span
+      class="text-xs font-bold text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-lg border border-amber-500/30"
+    >
+      {{ map_hazards|length }} Active Pin(s)
+    </span>
+  </div>
+
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+    <div
+      id="fullMap"
+      class="h-[520px] w-full rounded-xl border border-slate-700 z-0"
+    ></div>
+  </div>
+</div>
+
+<script id="map-payload" type="application/json">
+  {{ map_hazards | tojson }}
+</script>
+<script src="{{ url_for('static', filename='leaflet.js') }}"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const hazards = JSON.parse(
+      document.getElementById("map-payload").textContent,
+    );
+    const map = L.map("fullMap").setView([12.9716, 77.5946], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    const bounds = [];
+    const coordCounts = {};
+
+    hazards.forEach((h) => {
+      if (h.latitude && h.longitude) {
+        let lat = h.latitude;
+        let lng = h.longitude;
+        const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+
+        if (coordCounts[key]) {
+          coordCounts[key]++;
+          lat += (Math.random() - 0.5) * 0.003 * coordCounts[key];
+          lng += (Math.random() - 0.5) * 0.003 * coordCounts[key];
+        } else {
+          coordCounts[key] = 1;
+        }
+
+        const color =
+          h.risk_level === "High"
+            ? "#dc2626"
+            : h.risk_level === "Medium"
+              ? "#f59e0b"
+              : "#16a34a";
+        const hazardSvg = `<svg width="36" height="36" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><path d="M18 3 L33 30 Q34.5 32.5 31.5 32.5 L4.5 32.5 Q1.5 32.5 3 30 Z" fill="${color}" stroke="#ffffff" stroke-width="2.5"/><rect x="16.5" y="12" width="3" height="10" rx="1.5" fill="#ffffff"/><circle cx="18" cy="26.5" r="1.8" fill="#ffffff"/></svg>`;
+        const hazardIcon = L.divIcon({
+          html: hazardSvg,
+          className: "custom-hazard-icon",
+          iconSize: [36, 36],
+          iconAnchor: [18, 32],
+        });
+
+        const marker = L.marker([lat, lng], { icon: hazardIcon }).addTo(map);
+        marker.bindPopup(
+          `<b>${h.location}</b><br>Type: ${h.hazard_type}<br>Risk: <span style="color:${color};font-weight:bold;">${h.risk_level} (${h.risk_score}/100)</span>`,
+        );
+        bounds.push([lat, lng]);
+      }
+    });
+
+    if (bounds.length > 0) {
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+    }
+  });
+</script>
+{% endblock %}
